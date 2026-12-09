@@ -1,0 +1,56 @@
+# Builds the site and publishes it to GitHub Pages on every push to `main`,
+# and once a week to pick up new Sketchfab models.
+# One-time setup on GitHub: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+# Optional: Settings → Secrets and variables → Actions → New secret SKETCHFAB_TOKEN
+# (needed only to download the .glb/.gltf files; titles and descriptions don't need it).
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 4 * * 1' # every Monday
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Import projects from Sketchfab
+        run: npm run sync
+        continue-on-error: true # if Sketchfab is unreachable, build with the committed data
+        env:
+          SKETCHFAB_TOKEN: ${{ secrets.SKETCHFAB_TOKEN }}
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: npm run build
+        env:
+          PUBLIC_BASE: ${{ steps.pages.outputs.base_url }}/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,513 @@
+/* ------------------------------------------------------------------
+   Console shell. Everything is sized in --u (1/100 of the console
+   width in portrait) so the console keeps its shape at any size.
+   ------------------------------------------------------------------ */
+.console {
+  --cw: min(100vw - 16px, (100dvh - 16px) * 0.62, 500px);
+  --u: calc(var(--cw) / 100);
+  --screen-w: calc(var(--u) * 74);
+
+  position: relative;
+  width: var(--cw);
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    'top top'
+    'bezel bezel'
+    'brand brand'
+    'dpad ab'
+    'meta meta';
+  align-items: center;
+  padding-bottom: calc(var(--u) * 14);
+  border-radius: calc(var(--u) * 3.5) calc(var(--u) * 3.5) calc(var(--u) * 20) calc(var(--u) * 3.5);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 40%),
+    linear-gradient(180deg, var(--shell), var(--shell-dark));
+  box-shadow:
+    inset calc(var(--u) * -0.8) calc(var(--u) * -0.8) 0 var(--shell-shadow),
+    inset calc(var(--u) * 0.5) calc(var(--u) * 0.5) 0 rgba(255, 255, 255, 0.55),
+    0 calc(var(--u) * 4) calc(var(--u) * 8) rgba(0, 0, 0, 0.45);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* ---------- top: ridge + power switch ---------- */
+.console__top {
+  --top-h: calc(var(--u) * 7);
+  grid-area: top;
+  position: relative;
+  height: var(--top-h);
+  display: flex;
+  align-items: center;
+  padding: 0 calc(var(--u) * 5);
+}
+.console__ridge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: var(--shell-shadow);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.console__ridge::before,
+.console__ridge::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: var(--top-h);
+  background: var(--shell-shadow);
+  box-shadow: 1px 0 0 rgba(255, 255, 255, 0.6);
+}
+.console__ridge::before {
+  left: calc(var(--u) * 4);
+}
+.console__ridge::after {
+  right: calc(var(--u) * 4);
+}
+
+.power {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.5);
+  padding: calc(var(--u) * 1) calc(var(--u) * 1);
+  margin-left: calc(var(--u) * 2);
+  border-radius: calc(var(--u) * 1);
+}
+.power__track {
+  position: relative;
+  width: calc(var(--u) * 9);
+  height: calc(var(--u) * 2.4);
+  border-radius: calc(var(--u) * 1.2);
+  background: var(--shell-shadow);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.power__knob {
+  position: absolute;
+  top: calc(var(--u) * 0.3);
+  left: calc(var(--u) * 0.4);
+  width: calc(var(--u) * 3.6);
+  height: calc(var(--u) * 1.8);
+  border-radius: calc(var(--u) * 0.9);
+  background: linear-gradient(var(--shell), var(--shell-dark));
+  transition: transform 0.15s;
+}
+.power[aria-pressed='true'] .power__knob {
+  transform: translateX(calc(var(--u) * 4.6));
+}
+.power__label {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 0.9);
+  font-family: var(--font-pixel);
+  font-size: calc(var(--u) * 1.5);
+  color: var(--ink);
+  opacity: 0.8;
+}
+
+/* ---------- bezel + screen ---------- */
+.bezel {
+  grid-area: bezel;
+  margin: calc(var(--u) * 4) calc(var(--u) * 5) 0;
+  padding: calc(var(--u) * 2) calc(var(--u) * 3) calc(var(--u) * 4.5);
+  border-radius: calc(var(--u) * 2) calc(var(--u) * 2) calc(var(--u) * 10) calc(var(--u) * 2);
+  background: linear-gradient(180deg, var(--bezel), var(--bezel-dark));
+  box-shadow: inset 0 calc(var(--u) * 0.4) calc(var(--u) * 0.8) rgba(0, 0, 0, 0.35);
+}
+.bezel__line {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 1.5);
+  margin-bottom: calc(var(--u) * 2);
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 3);
+  letter-spacing: 0.05em;
+  color: var(--bezel-text);
+  white-space: nowrap;
+}
+.bezel__line::before,
+.bezel__line::after {
+  content: '';
+  flex: 1;
+  height: calc(var(--u) * 1.4);
+  background: linear-gradient(var(--bezel-text) 0 30%, transparent 30% 70%, var(--bezel-text) 70%);
+  opacity: 0.35;
+}
+.bezel__line::after {
+  flex: 0 0 calc(var(--u) * 6);
+}
+.bezel__body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.led {
+  width: calc(var(--u) * 7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 1.2);
+  align-self: center;
+  margin-bottom: calc(var(--u) * 14);
+}
+.led__dot {
+  width: calc(var(--u) * 2.2);
+  height: calc(var(--u) * 2.2);
+  border-radius: 50%;
+  background: #3a1a1e;
+  box-shadow: inset 0 0 2px rgba(0, 0, 0, 0.6);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.console[data-powered='on'] .led__dot {
+  background: #ff3b3b;
+  box-shadow: 0 0 calc(var(--u) * 1.6) #ff3b3b;
+}
+.led__label {
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 2.4);
+  color: var(--bezel-text);
+}
+
+.screen {
+  position: relative;
+  width: var(--screen-w);
+  aspect-ratio: 10 / 9;
+  overflow: hidden;
+  background: var(--c3);
+  color: var(--c0);
+  container-type: size; /* cqw = 1% of the width, cqh = 1% of the height */
+  border-radius: calc(var(--u) * 0.6);
+  box-shadow:
+    inset 0 0 0 calc(var(--u) * 0.4) rgba(15, 56, 15, 0.25),
+    inset calc(var(--u) * 0.8) calc(var(--u) * 0.8) calc(var(--u) * 1.5) rgba(15, 56, 15, 0.35);
+}
+/* faint LCD pixel grid */
+.screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(15, 56, 15, 0.06) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(15, 56, 15, 0.05) 0 1px, transparent 1px 3px);
+  z-index: 5;
+}
+.console[data-powered='off'] .screen {
+  background: #8d9761;
+}
+.screen__content {
+  position: absolute;
+  inset: 0;
+  animation: lcd-in 0.18s steps(3) both;
+}
+@keyframes lcd-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ---------- printed brand ---------- */
+.brand {
+  grid-area: brand;
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--u) * 2);
+  padding: calc(var(--u) * 2.6) calc(var(--u) * 7) 0;
+  color: var(--ink);
+}
+.brand__name {
+  font-family: var(--font-pixel);
+  font-size: calc(var(--u) * 4.4);
+  font-style: italic;
+  letter-spacing: -0.02em;
+  transform: skewX(-8deg);
+}
+.brand__sub {
+  font-family: var(--font-body);
+  font-size: calc(var(--u) * 3.6);
+  letter-spacing: 0.06em;
+}
+
+/* ---------- controls ---------- */
+.controls {
+  display: contents;
+}
+
+.dpad {
+  grid-area: dpad;
+  position: relative;
+  justify-self: start;
+  margin-left: calc(var(--u) * 7);
+  margin-top: calc(var(--u) * 8);
+  width: calc(var(--u) * 33);
+  height: calc(var(--u) * 33);
+  touch-action: none;
+}
+.dpad__cross {
+  position: absolute;
+  inset: calc(var(--u) * 3);
+  background:
+    linear-gradient(var(--dpad), var(--dpad)) center / 33.4% 100% no-repeat,
+    linear-gradient(var(--dpad), var(--dpad)) center / 100% 33.4% no-repeat;
+  filter: drop-shadow(0 calc(var(--u) * 0.8) 0 #15151a) drop-shadow(0 0 calc(var(--u) * 1.2) rgba(0, 0, 0, 0.25));
+  border-radius: calc(var(--u) * 1);
+}
+.dpad__center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--u) * 5);
+  height: calc(var(--u) * 5);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #1d1d23 40%, #34343d 70%);
+  pointer-events: none;
+}
+.dpad__btn {
+  position: absolute;
+  width: calc(var(--u) * 11);
+  height: calc(var(--u) * 11);
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--u) * 1);
+  touch-action: none;
+}
+.dpad__up {
+  left: 50%;
+  top: calc(var(--u) * 2);
+  transform: translateX(-50%);
+}
+.dpad__down {
+  left: 50%;
+  bottom: calc(var(--u) * 2);
+  transform: translateX(-50%);
+}
+.dpad__left {
+  top: 50%;
+  left: calc(var(--u) * 2);
+  transform: translateY(-50%);
+}
+.dpad__right {
+  top: 50%;
+  right: calc(var(--u) * 2);
+  transform: translateY(-50%);
+}
+.dpad__arrow {
+  width: 0;
+  height: 0;
+  border: calc(var(--u) * 1.6) solid transparent;
+  opacity: 0.35;
+}
+.dpad__up .dpad__arrow {
+  border-bottom-color: #8a8a96;
+  margin-top: calc(var(--u) * -1.5);
+}
+.dpad__down .dpad__arrow {
+  border-top-color: #8a8a96;
+  margin-bottom: calc(var(--u) * -1.5);
+}
+.dpad__left .dpad__arrow {
+  border-right-color: #8a8a96;
+  margin-left: calc(var(--u) * -1.5);
+}
+.dpad__right .dpad__arrow {
+  border-left-color: #8a8a96;
+  margin-right: calc(var(--u) * -1.5);
+}
+.dpad__btn.is-pressed {
+  background: rgba(0, 0, 0, 0.35);
+}
+.dpad__btn.is-pressed .dpad__arrow {
+  opacity: 0.8;
+}
+.dpad:has(.dpad__up.is-pressed) .dpad__cross {
+  transform: perspective(200px) rotateX(6deg);
+}
+.dpad:has(.dpad__down.is-pressed) .dpad__cross {
+  transform: perspective(200px) rotateX(-6deg);
+}
+.dpad:has(.dpad__left.is-pressed) .dpad__cross {
+  transform: perspective(200px) rotateY(-6deg);
+}
+.dpad:has(.dpad__right.is-pressed) .dpad__cross {
+  transform: perspective(200px) rotateY(6deg);
+}
+
+.ab {
+  grid-area: ab;
+  justify-self: end;
+  margin-right: calc(var(--u) * 5);
+  margin-top: calc(var(--u) * 6);
+  display: flex;
+  gap: calc(var(--u) * 4);
+  padding: calc(var(--u) * 2) calc(var(--u) * 2.5);
+  transform: rotate(-25deg);
+  border-radius: calc(var(--u) * 10);
+  background: rgba(0, 0, 0, 0.07);
+}
+.ab__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 1.2);
+}
+.ab__item--a {
+  margin-top: calc(var(--u) * -4);
+}
+.ab__item--b {
+  margin-top: calc(var(--u) * 4);
+}
+.round-btn {
+  width: calc(var(--u) * 13);
+  height: calc(var(--u) * 13);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--btn-ab-hi), var(--btn-ab) 55%, var(--btn-ab-dark));
+  box-shadow:
+    0 calc(var(--u) * 0.9) 0 var(--btn-ab-edge),
+    0 calc(var(--u) * 1.4) calc(var(--u) * 1.5) rgba(0, 0, 0, 0.3);
+  transition: transform 0.05s, box-shadow 0.05s;
+  touch-action: none;
+}
+.round-btn.is-pressed {
+  transform: translateY(calc(var(--u) * 0.8));
+  box-shadow: 0 calc(var(--u) * 0.1) 0 var(--btn-ab-edge);
+}
+.ab__label,
+.meta__label {
+  font-family: var(--font-pixel);
+  font-size: calc(var(--u) * 2.4);
+  color: var(--ink);
+}
+
+.meta {
+  grid-area: meta;
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--u) * 6);
+  margin-top: calc(var(--u) * 5);
+  padding-right: calc(var(--u) * 4);
+}
+.meta__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--u) * 1.4);
+  transform: rotate(-25deg);
+}
+.pill-btn {
+  width: calc(var(--u) * 11);
+  height: calc(var(--u) * 3.2);
+  border-radius: calc(var(--u) * 2);
+  background: linear-gradient(var(--btn-pill-hi), var(--btn-pill));
+  box-shadow:
+    inset 0 0 0 calc(var(--u) * 0.5) var(--btn-pill-edge),
+    0 calc(var(--u) * 0.6) 0 var(--btn-pill-edge);
+  touch-action: none;
+  /* bigger invisible touch target */
+  position: relative;
+}
+.pill-btn::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--u) * -2.5) calc(var(--u) * -1.5);
+}
+.pill-btn.is-pressed {
+  transform: translateY(calc(var(--u) * 0.5));
+  box-shadow: inset 0 0 0 calc(var(--u) * 0.5) var(--btn-pill-edge);
+}
+
+.speaker {
+  position: absolute;
+  right: calc(var(--u) * 9);
+  bottom: calc(var(--u) * 7.5);
+  display: flex;
+  gap: calc(var(--u) * 2.2);
+  transform: rotate(-28deg);
+  pointer-events: none;
+}
+.speaker span {
+  width: calc(var(--u) * 1.4);
+  height: calc(var(--u) * 12);
+  border-radius: calc(var(--u) * 0.7);
+  background: var(--shell-shadow);
+  box-shadow: inset calc(var(--u) * 0.3) calc(var(--u) * 0.3) calc(var(--u) * 0.4) rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- phones held horizontally: side-by-side layout ---------- */
+@media (orientation: landscape) and (max-height: 560px) {
+  .console {
+    --u: min((100dvh - 20px) / 104, (100vw - 20px) / 192);
+    --cw: calc(var(--u) * 192);
+    --screen-w: calc(var(--u) * 78);
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-areas:
+      'top top top'
+      'dpad bezel ab'
+      'dpad brand ab'
+      'dpad meta ab';
+    padding-bottom: calc(var(--u) * 3);
+    border-radius: calc(var(--u) * 6);
+  }
+  .console__top {
+    --top-h: calc(var(--u) * 5);
+  }
+  .bezel {
+    margin: calc(var(--u) * 2) 0 0;
+    padding: calc(var(--u) * 1.4) calc(var(--u) * 2.5) calc(var(--u) * 2.5);
+  }
+  .bezel__line {
+    margin-bottom: calc(var(--u) * 1.2);
+  }
+  .brand {
+    padding: calc(var(--u) * 1.5) calc(var(--u) * 2) 0;
+    justify-content: center;
+  }
+  .meta {
+    margin-top: calc(var(--u) * 2);
+    padding: 0;
+  }
+  .meta__item {
+    transform: none;
+  }
+  .dpad {
+    margin: 0 0 0 calc(var(--u) * 6);
+    width: calc(var(--u) * 38);
+    height: calc(var(--u) * 38);
+  }
+  .ab {
+    margin: 0 calc(var(--u) * 6) 0 0;
+  }
+  .round-btn {
+    width: calc(var(--u) * 14);
+    height: calc(var(--u) * 14);
+  }
+  .speaker {
+    display: none;
+  }
+}
+
+/* ---------- phones held upright: taller screen, no empty bands ---------- */
+@media (orientation: portrait) and (max-width: 600px) {
+  .console {
+    /* everything except the screen is ~98u tall */
+    --screen-h: clamp(
+      calc(var(--screen-w) * 0.9),
+      calc(100dvh - 20px - var(--u) * 98),
+      calc(var(--screen-w) * 1.55)
+    );
+  }
+  .screen {
+    aspect-ratio: auto;
+    height: var(--screen-h);
+  }
+  .led {
+    margin-bottom: 0;
+  }
+}

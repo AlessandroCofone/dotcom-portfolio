@@ -1,0 +1,181 @@
+/* ------------------------------------------------------------------
+   Global styles. Palette colours (--c0 … --c3) come from src/config.js.
+   ------------------------------------------------------------------ */
+:root {
+  --c0: #0f380f;
+  --c1: #306230;
+  --c2: #8bac0f;
+  --c3: #9bbc0f;
+
+  /* console body — EDIT to recolour the shell */
+  --shell: #e8727a;        /* coral pink body */
+  --shell-dark: #dd6470;
+  --shell-shadow: #b84c58;
+  --bezel: #1c1d20;        /* black screen lens */
+  --bezel-dark: #0f1012;
+  --bezel-text: #8d8d96;
+  --ink: #241c22;          /* printed text on the shell */
+  --btn-ab: #2c3038;       /* dark grey A/B */
+  --btn-ab-hi: #4b505b;
+  --btn-ab-dark: #1a1d22;
+  --btn-ab-edge: #101215;
+  --btn-pill: #2a2c33;
+  --btn-pill-hi: #44464f;
+  --btn-pill-edge: #15161a;
+  --dpad: #2b2f37;
+  --bg: #23252f;
+  --bg-2: #2e3140;
+  --focus: #ffd34d;
+
+  --font-pixel: 'Press Start 2P', ui-monospace, monospace;
+  --font-body: 'VT323', ui-monospace, monospace;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Neutralise a host site's default typography (e.g. Webflow's h1–h6, p, ul
+   rules). Same specificity as those rules and loaded after them, so it wins;
+   the portfolio's own class styles still apply on top. */
+:where(#root) :is(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+:where(#root) :is(p, ul, ol, dl, dd, blockquote) {
+  margin: 0;
+}
+:where(#root) :is(ul, ol) {
+  padding: 0;
+}
+:where(#root) a {
+  text-decoration: none;
+}
+
+/* When loaded inside another site: cover the whole page */
+#root.is-embedded {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  background: radial-gradient(1200px 700px at 50% 30%, var(--bg-2), var(--bg) 70%), var(--bg);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background:
+    radial-gradient(1200px 700px at 50% 30%, var(--bg-2), var(--bg) 70%),
+    var(--bg);
+  color: #e9e7e0;
+  font-family: var(--font-body);
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+kbd {
+  font-family: var(--font-pixel);
+  font-size: 0.7em;
+  padding: 0.25em 0.45em;
+  border-radius: 0.3em;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- page layout ---------- */
+.stage {
+  min-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 48px;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+}
+
+.legend {
+  display: none;
+  width: 230px;
+  font-size: 19px;
+  line-height: 1.2;
+  color: #bdbac8;
+}
+.legend h2 {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #fff;
+  margin: 0 0 14px;
+}
+.legend dl {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.legend dt {
+  color: #8f8ca0;
+  font-size: 16px;
+}
+.legend dd {
+  margin: 0;
+  color: #fff;
+}
+.legend p {
+  margin-top: 18px;
+  font-size: 16px;
+  color: #8f8ca0;
+}
+
+@media (min-width: 980px) and (min-height: 560px) and (hover: hover) {
+  .legend {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

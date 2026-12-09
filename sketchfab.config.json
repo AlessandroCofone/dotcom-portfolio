@@ -1,0 +1,24 @@
+{
+  "username": "michelapotena1",
+  "downloadModels": true,
+  "exclude": [],
+  "toolTags": {
+    "blender": "Blender",
+    "substancepainter": "Substance 3D Painter",
+    "substance3dpainter": "Substance 3D Painter",
+    "substancedesigner": "Substance 3D Designer",
+    "zbrush": "ZBrush",
+    "maya": "Maya",
+    "3dsmax": "3ds Max",
+    "marmoset": "Marmoset Toolbag",
+    "marmosettoolbag": "Marmoset Toolbag",
+    "unrealengine": "Unreal Engine",
+    "unreal": "Unreal Engine",
+    "unity": "Unity",
+    "houdini": "Houdini",
+    "photoshop": "Photoshop",
+    "figma": "Figma",
+    "rizomuv": "RizomUV",
+    "marvelousdesigner": "Marvelous Designer"
+  }
+}
